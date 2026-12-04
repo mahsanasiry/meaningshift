@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { PageHeader } from "@/components/ui/page-header";
+import { PageMain } from "@/components/ui/page-main";
 import { getCurrentUser } from "@/features/auth/current-user";
 import { CreatePairForm } from "@/features/pairs/create-pair-form";
 import { getWorkspace } from "@/features/workspaces/queries";
@@ -31,20 +32,18 @@ export default async function NewPairPage({ params }: Readonly<NewPairPageProps>
   }
 
   return (
-    <main id="main" className="mx-auto max-w-5xl px-6 py-10">
-      <p className="mb-4 text-sm">
-        <Link href={`/workspaces/${workspace.id}/pairs`} className="text-accent underline">
-          Claim pairs
-        </Link>
-      </p>
-      <h1 className="text-2xl font-semibold">New claim pair</h1>
-      <p className="mt-2 max-w-prose text-muted">
-        Record the two versions of one claim. MeaningShift will later suggest where their meaning
-        may differ; a person decides whether it really does.
-      </p>
-      <div className="mt-8">
-        <CreatePairForm workspaceId={workspace.id} />
-      </div>
-    </main>
+    <PageMain>
+      <PageHeader
+        breadcrumbs={[
+          { label: "All workspaces", href: "/workspaces" },
+          { label: workspace.name, href: `/workspaces/${workspace.id}` },
+          { label: "Claim pairs", href: `/workspaces/${workspace.id}/pairs` },
+          { label: "New" },
+        ]}
+        title="New claim pair"
+        description="Record the two versions of one claim. MeaningShift suggests where their meaning may differ; a person decides whether it really does."
+      />
+      <CreatePairForm workspaceId={workspace.id} />
+    </PageMain>
   );
 }

@@ -18,8 +18,9 @@ function analyse(version: TextVersion): VersionAnalysis {
   };
 }
 
+// Reading order follows version A; a difference that exists only in B is placed by its position in B.
 function position(difference: DetectedDifference): number {
-  return Math.min(difference.a?.span.start ?? Infinity, difference.b?.span.start ?? Infinity);
+  return difference.a?.span.start ?? difference.b?.span.start ?? Infinity;
 }
 
 // The database keeps one row per fingerprint and pair, so repeats get a numbered suffix.

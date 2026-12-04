@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AuthShell } from "@/features/auth/auth-shell";
 import { SignInForm } from "@/features/auth/sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 export default function LoginPage() {
   return (
-    <main
-      id="main"
-      className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-16"
+    <AuthShell
+      title="Sign in"
+      description="Welcome back. Pick up your workspaces where you left them."
+      footer={
+        <>
+          New to MeaningShift?{" "}
+          <Link href="/signup" className="font-medium text-accent underline underline-offset-4">
+            Create an account
+          </Link>
+        </>
+      }
     >
-      <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
       <SignInForm />
-      <p className="text-sm text-muted">
-        New to MeaningShift?{" "}
-        <Link href="/signup" className="text-accent underline">
-          Create an account
-        </Link>
-      </p>
-    </main>
+    </AuthShell>
   );
 }

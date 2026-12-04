@@ -23,7 +23,12 @@ export function SignOutButton() {
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button variant="secondary" loading={signOut.isPending} onClick={() => signOut.mutate()}>
+      <Button
+        variant="secondary"
+        size="sm"
+        loading={signOut.isPending}
+        onClick={() => signOut.mutate()}
+      >
         {signOut.isPending ? "Signing out…" : "Sign out"}
       </Button>
       {signOut.isError ? (

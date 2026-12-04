@@ -9,12 +9,16 @@ const PAIR_ID = "7a1c2e90-4b3d-4f5a-9c8e-1d2b3c4d5e6f";
 
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
+  insertDifferences: vi.fn(),
   push: vi.fn(),
   refresh: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
-  createClient: () => ({ rpc: mocks.rpc }),
+  createClient: () => ({
+    rpc: mocks.rpc,
+    from: () => ({ insert: mocks.insertDifferences }),
+  }),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -55,6 +59,7 @@ describe("CreatePairForm", () => {
 
   it("saves both versions in one call and opens the new pair", async () => {
     mocks.rpc.mockResolvedValue({ data: PAIR_ID, error: null });
+    mocks.insertDifferences.mockResolvedValue({ error: null });
     const user = userEvent.setup();
     renderForm();
 
@@ -80,6 +85,57 @@ describe("CreatePairForm", () => {
       b_source_url: "https://example.org/a",
       b_published_on: "2026-10-01",
     });
+  });
+
+  it("records the possible differences of the new pair", async () => {
+    mocks.rpc.mockResolvedValue({ data: PAIR_ID, error: null });
+    mocks.insertDifferences.mockResolvedValue({ error: null });
+    const user = userEvent.setup();
+    renderForm();
+
+    await fillVersion(user, "Version A", "Prices rose 4% in March.");
+    await fillVersion(user, "Version B", "Prices rose 5% in March.");
+    await user.selectOptions(screen.getByLabelText("Version B language"), "en");
+    await user.click(screen.getByRole("button", { name: "Save claim pair" }));
+
+    await waitFor(() => expect(mocks.push).toHaveBeenCalled());
+    const rows = mocks.insertDifferences.mock.calls[0]?.[0] as Array<{
+      pair_id: string;
+      category: string;
+    }>;
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.pair_id === PAIR_ID)).toBe(true);
+    expect(rows.map((row) => row.category)).toContain("number");
+  });
+
+  it("still opens the pair when the flags could not be saved, and says so", async () => {
+    mocks.rpc.mockResolvedValue({ data: PAIR_ID, error: null });
+    mocks.insertDifferences.mockResolvedValue({ error: { code: "42501", message: "denied" } });
+    const user = userEvent.setup();
+    renderForm();
+
+    await fillVersion(user, "Version A", "Prices rose 4% in March.");
+    await fillVersion(user, "Version B", "Prices rose 5% in March.");
+    await user.selectOptions(screen.getByLabelText("Version B language"), "en");
+    await user.click(screen.getByRole("button", { name: "Save claim pair" }));
+
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith(
+        `/workspaces/${WORKSPACE_ID}/pairs/${PAIR_ID}?analysis=failed`,
+      ),
+    );
+  });
+
+  it("asks for the matching language when the text and the language disagree", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await fillVersion(user, "Version A", "Prices rose 4% in March.");
+    await fillVersion(user, "Version B", "Prices rose 5% in March.");
+    await user.click(screen.getByRole("button", { name: "Save claim pair" }));
+
+    expect(await screen.findByText(/written in the Latin alphabet/)).toBeInTheDocument();
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
   it("shows a readable message when the database refuses the pair", async () => {

@@ -1,4 +1,5 @@
 import { useId, type ComponentProps } from "react";
+import { FIELD_CONTROL_CLASSES } from "./text-field";
 
 type SelectFieldProps = ComponentProps<"select"> & {
   label: string;
@@ -12,7 +13,7 @@ export function SelectField({ label, options, error, id, ...rest }: SelectFieldP
   const errorId = `${inputId}-error`;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={inputId} className="text-sm font-medium">
         {label}
       </label>
@@ -21,7 +22,7 @@ export function SelectField({ label, options, error, id, ...rest }: SelectFieldP
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="border border-border bg-background px-3 py-2 text-base aria-[invalid=true]:border-danger"
+        className={`${FIELD_CONTROL_CLASSES} h-11`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

@@ -1,24 +1,38 @@
-import { getLanguageLabel, getTextDirection } from "@/lib/i18n/languages";
+import { AbsentFlags, type AbsentFlag } from "@/features/differences/absent-flags";
+import { HighlightedText, type HighlightMark } from "@/features/differences/highlighted-text";
+import { getLanguageLabel } from "@/lib/i18n/languages";
 import { formatDate } from "@/lib/utils/format-date";
 import type { ClaimVersion } from "./schemas";
 
 type VersionCardProps = {
   heading: string;
+  side: "A" | "B";
   version: ClaimVersion;
+  marks?: readonly HighlightMark[];
+  absent?: readonly AbsentFlag[];
 };
 
-export function VersionCard({ heading, version }: Readonly<VersionCardProps>) {
+export function VersionCard({
+  heading,
+  side,
+  version,
+  marks = [],
+  absent = [],
+}: Readonly<VersionCardProps>) {
   return (
-    <article className="flex flex-col gap-3 border border-border p-4">
-      <h2 className="text-lg font-semibold">{heading}</h2>
-      <p
-        lang={version.language}
-        dir={getTextDirection(version.language)}
-        className="whitespace-pre-wrap text-lg leading-relaxed"
-      >
-        {version.body}
-      </p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+    <article className="flex flex-col gap-6 p-6 sm:p-8">
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="grid size-8 place-items-center rounded-full bg-foreground text-sm font-semibold text-background"
+        >
+          {side}
+        </span>
+        <h3 className="text-lg font-semibold tracking-tight">{heading}</h3>
+      </div>
+      <HighlightedText text={version.body} language={version.language} marks={marks} />
+      <AbsentFlags flags={absent} />
+      <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-t border-border pt-5 text-sm">
         <dt className="text-muted">Language</dt>
         <dd>{getLanguageLabel(version.language)}</dd>
         <dt className="text-muted">Source</dt>
@@ -31,7 +45,7 @@ export function VersionCard({ heading, version }: Readonly<VersionCardProps>) {
             href={version.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent underline"
+            className="text-accent underline underline-offset-4"
           >
             {version.sourceUrl}
           </a>
