@@ -136,6 +136,28 @@ describe("detectDifferences: dates", () => {
   });
 });
 
+describe("detectDifferences: Persian word order", () => {
+  it("does not mistake a percentage that follows the month for a day", () => {
+    const result = run(
+      "The ministry said unemployment may fall by 4% in March.",
+      "en",
+      "وزارت اعلام کرد که نرخ بیکاری در ماه مارس ۵ درصد کاهش خواهد یافت.",
+      "fa",
+    );
+    expect(categories(result)).toEqual(["certainty", "number"]);
+  });
+
+  it("reads a natural Persian translation as equal to the English original", () => {
+    const result = run(
+      "The health ministry said on Tuesday that 70% of adults were vaccinated in October 2025.",
+      "en",
+      "وزارت بهداشت روز سه\u200cشنبه اعلام کرد که ۷۰ درصد بزرگسالان در مهر ۱۴۰۴ واکسینه شده\u200cاند.",
+      "fa",
+    );
+    expect(result).toEqual([]);
+  });
+});
+
 describe("detectDifferences: conditions", () => {
   it("flags a condition that was dropped", () => {
     const result = run(

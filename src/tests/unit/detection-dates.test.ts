@@ -74,6 +74,13 @@ describe("extractDates: partial dates", () => {
     expect(keys("on 4 March", "en")).toEqual(["md:gregorian:3-4"]);
   });
 
+  it("does not read a percentage after a month name as a day", () => {
+    expect(keys("در ماه مارس ۵ درصد کاهش یافت", "fa")).toEqual(["m:gregorian:3"]);
+    expect(keys("in March 5 percent fewer", "en")).toEqual(["m:gregorian:3"]);
+    expect(keys("in March 5% fewer", "en")).toEqual(["m:gregorian:3"]);
+    expect(keys("on March 5", "en")).toEqual(["md:gregorian:3-5"]);
+  });
+
   it("reads a month on its own only after a context word", () => {
     expect(keys("in March the vote", "en")).toEqual(["m:gregorian:3"]);
     expect(keys("March madness", "en")).toEqual([]);

@@ -254,8 +254,14 @@ export function extractDates(
     }
   }
 
+  // A number after a month name is a day only when it is not a quantity: in Persian the
+  // amount often follows the month, as in "in March 5 percent".
+  const percentWords = rules.percentWords.map(phraseToPattern).join("|");
+  const notAPercentage = percentWords
+    ? `(?!\\s*%)(?!\\s+(?:${percentWords})(?![\\p{L}\\p{N}]))`
+    : "(?!\\s*%)";
   const monthDay = new RegExp(
-    `(?<![\\p{L}\\p{N}])(${monthPattern})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:]|\\s*:)`,
+    `(?<![\\p{L}\\p{N}])(${monthPattern})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:]|\\s*:)${notAPercentage}`,
     "giu",
   );
   for (const match of normalized.matchAll(monthDay)) {
