@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" dir="ltr">
-      <body>
+      <body className="min-h-screen font-sans antialiased">
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

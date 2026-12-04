@@ -1,4 +1,5 @@
 import { useId, type ComponentProps } from "react";
+import { FIELD_CONTROL_CLASSES } from "./text-field";
 
 type TextAreaFieldProps = ComponentProps<"textarea"> & {
   label: string;
@@ -14,7 +15,7 @@ export function TextAreaField({ label, error, hint, id, ...rest }: TextAreaField
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={inputId} className="text-sm font-medium">
         {label}
       </label>
@@ -28,7 +29,7 @@ export function TextAreaField({ label, error, hint, id, ...rest }: TextAreaField
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="min-h-24 border border-border bg-background px-3 py-2 text-base aria-[invalid=true]:border-danger"
+        className={`${FIELD_CONTROL_CLASSES} min-h-28 py-2.5 leading-relaxed`}
       />
       {error ? (
         <p id={errorId} className="text-sm font-medium text-danger">

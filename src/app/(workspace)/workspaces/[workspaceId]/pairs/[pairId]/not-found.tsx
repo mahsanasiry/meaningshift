@@ -1,15 +1,17 @@
 import Link from "next/link";
+import { buttonClasses } from "@/components/ui/button";
+import { PageMain } from "@/components/ui/page-main";
 
 export default function PairNotFound() {
   return (
-    <main id="main" className="mx-auto max-w-5xl px-6 py-10">
-      <h1 className="text-2xl font-semibold">Claim pair not found</h1>
-      <p className="mt-2 text-muted">
-        It may not exist, or you may not have access to it.{" "}
-        <Link href="/workspaces" className="text-accent underline">
+    <PageMain>
+      <div className="flex max-w-xl flex-col items-start gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Claim pair not found</h1>
+        <p className="text-muted">It may not exist, or you may not have access to it.</p>
+        <Link href="/workspaces" className={buttonClasses({ variant: "secondary" })}>
           Back to your workspaces
         </Link>
-      </p>
-    </main>
+      </div>
+    </PageMain>
   );
 }

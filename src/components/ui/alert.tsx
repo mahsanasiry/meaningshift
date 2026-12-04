@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 
 type AlertTone = "error" | "success";
 
-const toneClasses: Record<AlertTone, string> = {
-  error: "border-danger bg-danger-surface text-danger",
-  success: "border-success bg-success-surface text-success",
+const TONE_CLASSES: Record<AlertTone, string> = {
+  error: "border-danger/40 bg-danger-surface text-danger",
+  success: "border-success/40 bg-success-surface text-success",
 };
 
-const toneLabels: Record<AlertTone, string> = {
+const TONE_LABELS: Record<AlertTone, string> = {
   error: "Error.",
   success: "Done.",
 };
@@ -16,9 +16,9 @@ export function Alert({ tone, children }: Readonly<{ tone: AlertTone; children: 
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`border-s-4 p-3 text-sm ${toneClasses[tone]}`}
+      className={`rounded-lg border px-4 py-3 text-sm leading-relaxed ${TONE_CLASSES[tone]}`}
     >
-      <strong className="font-semibold">{toneLabels[tone]}</strong> {children}
+      <strong className="font-semibold">{TONE_LABELS[tone]}</strong> {children}
     </div>
   );
 }

@@ -1,5 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { PageMain } from "@/components/ui/page-main";
+import { Panel } from "@/components/ui/panel";
 import { getCurrentUser } from "@/features/auth/current-user";
 import { AddReviewerForm } from "@/features/workspaces/add-reviewer-form";
 import { getWorkspace, listMembers } from "@/features/workspaces/queries";
@@ -29,63 +35,57 @@ export default async function WorkspacePage({ params }: Readonly<WorkspacePagePr
   const isOwner = workspace.ownerId === user.id;
 
   return (
-    <main id="main" className="mx-auto max-w-5xl px-6 py-10">
-      <p className="mb-4 text-sm">
-        <Link href="/workspaces" className="text-accent underline">
-          All workspaces
-        </Link>
-      </p>
-      <h1 dir="auto" className="text-2xl font-semibold">
-        {workspace.name}
-      </h1>
-      <p className="mt-1 text-sm text-muted">
-        {isOwner ? "You are the owner" : "You are a reviewer"} · Created{" "}
-        {formatDate(workspace.createdAt)}
-      </p>
-      {workspace.description ? (
-        <p dir="auto" className="mt-4 max-w-prose">
-          {workspace.description}
-        </p>
-      ) : null}
-      <p className="mt-6">
-        <Link
-          href={`/workspaces/${workspace.id}/pairs`}
-          className="inline-block bg-accent px-4 py-2 text-sm font-medium text-accent-foreground"
-        >
-          Open claim pairs
-        </Link>
-      </p>
+    <PageMain>
+      <PageHeader
+        breadcrumbs={[{ label: "All workspaces", href: "/workspaces" }, { label: workspace.name }]}
+        title={workspace.name}
+        meta={
+          <>
+            <Badge tone={isOwner ? "accent" : "neutral"}>{isOwner ? "Owner" : "Reviewer"}</Badge>
+            <span>Created {formatDate(workspace.createdAt)}</span>
+          </>
+        }
+        description={workspace.description || undefined}
+        actions={
+          <Link href={`/workspaces/${workspace.id}/pairs`} className={buttonClasses()}>
+            Open claim pairs
+          </Link>
+        }
+      />
 
-      <section aria-labelledby="members" className="mt-10">
-        <h2 id="members" className="mb-3 text-lg font-semibold">
-          Members
-        </h2>
-        <ul className="flex flex-col gap-2">
-          {members.map((member) => (
-            <li
-              key={member.userId}
-              className="flex flex-wrap items-baseline justify-between gap-2 border border-border p-3"
-            >
-              <span dir="auto">{member.displayName}</span>
-              <span className="text-sm text-muted">
-                {member.role === "owner" ? "Owner" : "Reviewer"} · Added{" "}
-                {formatDate(member.addedAt)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Panel title="Members" headingId="members">
+          <ul className="flex flex-col divide-y divide-border">
+            {members.map((member) => (
+              <li
+                key={member.userId}
+                className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar name={member.displayName} />
+                  <span dir="auto" className="truncate font-medium">
+                    {member.displayName}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 text-sm text-muted">
+                  <Badge tone={member.role === "owner" ? "accent" : "neutral"}>
+                    {member.role === "owner" ? "Owner" : "Reviewer"}
+                  </Badge>
+                  <span>Added {formatDate(member.addedAt)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
 
-      <section aria-labelledby="add-reviewer" className="mt-10 max-w-xl">
-        <h2 id="add-reviewer" className="mb-3 text-lg font-semibold">
-          Add a reviewer
-        </h2>
-        {isOwner ? (
-          <AddReviewerForm workspaceId={workspace.id} />
-        ) : (
-          <p className="text-muted">Only the owner of a workspace can add reviewers.</p>
-        )}
-      </section>
-    </main>
+        <Panel title="Add a reviewer" headingId="add-reviewer">
+          {isOwner ? (
+            <AddReviewerForm workspaceId={workspace.id} />
+          ) : (
+            <p className="text-muted">Only the owner of a workspace can add reviewers.</p>
+          )}
+        </Panel>
+      </div>
+    </PageMain>
   );
 }

@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { TextAreaField } from "@/components/ui/textarea-field";
 import { TextField } from "@/components/ui/text-field";
+import { analyzeVersions } from "@/features/differences/analyze";
+import { saveDifferences } from "@/features/differences/persist";
 import { LANGUAGE_OPTIONS } from "@/lib/i18n/languages";
 import { createClient } from "@/lib/supabase/client";
 import { describeDatabaseError } from "@/lib/supabase/errors";
@@ -56,10 +58,20 @@ export function CreatePairForm({ workspaceId }: Readonly<{ workspaceId: string }
       if (error) {
         throw error;
       }
-      return createdPairIdSchema.parse(data);
+      const pairId = createdPairIdSchema.parse(data);
+
+      let analysisSaved = true;
+      try {
+        await saveDifferences(pairId, analyzeVersions(values.a, values.b), { replace: false });
+      } catch {
+        // The pair exists either way; its page offers to run detection again.
+        analysisSaved = false;
+      }
+      return { pairId, analysisSaved };
     },
-    onSuccess: (pairId) => {
-      router.push(`/workspaces/${workspaceId}/pairs/${pairId}`);
+    onSuccess: ({ pairId, analysisSaved }) => {
+      const suffix = analysisSaved ? "" : "?analysis=failed";
+      router.push(`/workspaces/${workspaceId}/pairs/${pairId}${suffix}`);
       router.refresh();
     },
   });
@@ -67,8 +79,14 @@ export function CreatePairForm({ workspaceId }: Readonly<{ workspaceId: string }
   function renderVersion(side: Side, legend: string) {
     const fieldErrors = errors[side];
     return (
-      <fieldset className="flex flex-col gap-4 border border-border p-4">
-        <legend className="px-2 text-lg font-semibold">{legend}</legend>
+      <fieldset className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6">
+        <legend className="sr-only">{legend}</legend>
+        <div aria-hidden="true" className="flex items-center gap-3">
+          <span className="grid size-8 place-items-center rounded-full bg-foreground text-sm font-semibold text-background">
+            {side.toUpperCase()}
+          </span>
+          <span className="text-lg font-semibold tracking-tight">{legend}</span>
+        </div>
         <TextAreaField
           label={`${legend} text`}
           dir="auto"

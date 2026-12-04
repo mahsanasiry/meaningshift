@@ -6,6 +6,9 @@ type TextFieldProps = ComponentProps<"input"> & {
   hint?: string;
 };
 
+export const FIELD_CONTROL_CLASSES =
+  "w-full rounded-lg border border-border bg-surface px-3.5 text-base text-foreground transition-colors hover:border-muted focus:border-accent aria-[invalid=true]:border-danger";
+
 export function TextField({ label, error, hint, id, ...rest }: TextFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -14,7 +17,7 @@ export function TextField({ label, error, hint, id, ...rest }: TextFieldProps) {
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={inputId} className="text-sm font-medium">
         {label}
       </label>
@@ -28,7 +31,7 @@ export function TextField({ label, error, hint, id, ...rest }: TextFieldProps) {
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="border border-border bg-background px-3 py-2 text-base aria-[invalid=true]:border-danger"
+        className={`${FIELD_CONTROL_CLASSES} h-11`}
       />
       {error ? (
         <p id={errorId} className="text-sm font-medium text-danger">

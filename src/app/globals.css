@@ -1,59 +1,127 @@
 @import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/vazirmatn";
 
 :root {
-  --background: #ffffff;
-  --foreground: #14171f;
-  --muted: #5b6475;
-  --surface: #f5f6f8;
-  --border: #d5d9e0;
-  --accent: #1f4fd8;
+  color-scheme: light;
+  --background: #f1f3f8;
+  --surface: #ffffff;
+  --surface-2: #e8ebf3;
+  --foreground: #0f1631;
+  --muted: #566079;
+  --border: #d5dae8;
+  --accent: #2438b8;
+  --accent-strong: #1a2a94;
+  --accent-soft: #e4e8fb;
   --accent-foreground: #ffffff;
-  --focus-ring: #1f4fd8;
-  --danger: #b42318;
-  --danger-surface: #fef3f2;
-  --success: #067647;
-  --success-surface: #ecfdf3;
+  --focus-ring: #2438b8;
+  --danger: #a4161a;
+  --danger-surface: #fdecec;
+  --success: #0b6b43;
+  --success-surface: #e5f6ee;
+  --warning: #8a5300;
+  --warning-surface: #fdf1dc;
+  --panel: #0d1230;
+  --panel-foreground: #eef1fb;
+  --mark-number: #bfe0ff;
+  --mark-date: #fff08a;
+  --mark-condition: #dccbff;
+  --mark-certainty: #ffcfb0;
+  --mark-attribution: #b5f0cf;
+  --mark-stylistic: #e3e6ee;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0e1117;
-    --foreground: #e8eaf0;
-    --muted: #9aa3b5;
-    --surface: #161a23;
-    --border: #2b3140;
-    --accent: #7da2ff;
-    --accent-foreground: #0e1117;
-    --focus-ring: #7da2ff;
-    --danger: #ff9b92;
-    --danger-surface: #2b1412;
-    --success: #6ce9a6;
-    --success-surface: #0f2a1d;
+    color-scheme: dark;
+    --background: #0a0e1f;
+    --surface: #121831;
+    --surface-2: #1a2142;
+    --foreground: #eef1fb;
+    --muted: #9aa5c8;
+    --border: #28315a;
+    --accent: #8c9bff;
+    --accent-strong: #aab5ff;
+    --accent-soft: #1d2656;
+    --accent-foreground: #0a0e1f;
+    --focus-ring: #8c9bff;
+    --danger: #ff9aa0;
+    --danger-surface: #2c1218;
+    --success: #6fe0a6;
+    --success-surface: #0e2a1f;
+    --warning: #f5c26b;
+    --warning-surface: #2b2108;
+    --mark-number: #1b3b66;
+    --mark-date: #5c4d0b;
+    --mark-condition: #3f2f78;
+    --mark-certainty: #6a3416;
+    --mark-attribution: #17503a;
+    --mark-stylistic: #2b3350;
   }
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
-  --color-surface: var(--surface);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
   --color-danger-surface: var(--danger-surface);
   --color-success: var(--success);
   --color-success-surface: var(--success-surface);
-  --font-sans: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-mark-number: var(--mark-number);
+  --color-mark-date: var(--mark-date);
+  --color-mark-condition: var(--mark-condition);
+  --color-mark-certainty: var(--mark-certainty);
+  --color-mark-attribution: var(--mark-attribution);
+  --color-mark-stylistic: var(--mark-stylistic);
+  --font-sans:
+    "Instrument Sans Variable", "Vazirmatn Variable", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-serif: "Fraunces Variable", "Vazirmatn Variable", Georgia, "Times New Roman", serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+@keyframes mark-in {
+  from {
+    background-color: transparent;
+    text-decoration-color: transparent;
+  }
+}
+
+/* The one moment of motion: the marks on the landing specimen appear one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .specimen mark {
+    animation: mark-in 800ms ease-out both;
+  }
+  .specimen mark:nth-of-type(1) {
+    animation-delay: 400ms;
+  }
+  .specimen mark:nth-of-type(2) {
+    animation-delay: 900ms;
+  }
+  .specimen mark:nth-of-type(3) {
+    animation-delay: 1400ms;
+  }
 }
