@@ -8,6 +8,10 @@ describe("describeDatabaseError", () => {
     );
   });
 
+  it("explains a reference to something that was removed", () => {
+    expect(describeDatabaseError({ code: "23503" })).toMatch(/no longer exists/);
+  });
+
   it("explains an unknown reviewer email", () => {
     expect(describeDatabaseError({ code: "P0002" })).toMatch(/No account exists/);
   });
