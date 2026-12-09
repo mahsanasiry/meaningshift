@@ -1,10 +1,15 @@
+import type { ReactNode } from "react";
 import { CATEGORY_DESCRIPTIONS, CATEGORY_LABELS } from "@/features/detection/categories";
 import { DIFFERENCE_CATEGORIES } from "@/features/detection/types";
 import type { NumberedDifference } from "./schemas";
 
-export function DifferencesPanel({
-  differences,
-}: Readonly<{ differences: readonly NumberedDifference[] }>) {
+type DifferencesPanelProps = {
+  differences: readonly NumberedDifference[];
+  // Lets the page place a review box under each flag without this list knowing about reviews.
+  renderReview?: (difference: NumberedDifference) => ReactNode;
+};
+
+export function DifferencesPanel({ differences, renderReview }: Readonly<DifferencesPanelProps>) {
   if (differences.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-border p-6 text-muted">
@@ -62,6 +67,7 @@ export function DifferencesPanel({
                         </dd>
                       </div>
                     </dl>
+                    {renderReview ? renderReview(difference) : null}
                   </div>
                 </li>
               ))}

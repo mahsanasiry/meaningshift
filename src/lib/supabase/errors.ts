@@ -3,6 +3,7 @@ const FALLBACK_MESSAGE = "Something went wrong. Try again in a moment.";
 const MESSAGES_BY_CODE: Record<string, string> = {
   "42501": "You do not have permission to do that.",
   P0002: "No account exists for that email address. Ask the person to sign up first.",
+  "23503": "The item you are working on no longer exists. Reload the page and try again.",
   "23505": "That already exists.",
   "23514": "One of the values is not allowed. Check the form and try again.",
 };

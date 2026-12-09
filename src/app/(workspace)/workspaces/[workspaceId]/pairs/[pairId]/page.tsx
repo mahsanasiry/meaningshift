@@ -14,6 +14,11 @@ import { numberDifferences } from "@/features/differences/schemas";
 import { getPair } from "@/features/pairs/queries";
 import { StatusBadge } from "@/features/pairs/status-badge";
 import { VersionCard } from "@/features/pairs/version-card";
+import { DecisionBox } from "@/features/review/decision-box";
+import { groupByDifference, type DecisionView } from "@/features/review/logic";
+import { PairHistory } from "@/features/review/pair-history";
+import { listDecisions, listHistory, listNames } from "@/features/review/queries";
+import { StatusForm } from "@/features/review/status-form";
 import { getWorkspace } from "@/features/workspaces/queries";
 import { formatDate } from "@/lib/utils/format-date";
 import { workspaceIdSchema } from "@/lib/validation/workspace";
@@ -42,11 +47,24 @@ export default async function PairPage({ params, searchParams }: Readonly<PairPa
     notFound();
   }
 
-  const [workspace, stored] = await Promise.all([
+  const [workspace, stored, decisions, history] = await Promise.all([
     getWorkspace(workspaceId),
     listDifferences(pairId),
+    listDecisions(pairId),
+    listHistory(pairId),
   ]);
   const differences = numberDifferences(stored);
+  const names = await listNames([
+    ...decisions.map((decision) => decision.reviewerId),
+    ...history.map((event) => event.actorId),
+  ]);
+  const decisionViews: DecisionView[] = decisions.map((decision) => ({
+    ...decision,
+    reviewerName: names.get(decision.reviewerId) ?? "Unknown reviewer",
+  }));
+  const decisionsByDifference = groupByDifference(decisionViews);
+  const flagNumbers = new Map(differences.map((difference) => [difference.id, difference.number]));
+  const lastStatusChange = history.find((event) => event.kind === "status_changed");
   const categoriesPresent = DIFFERENCE_CATEGORIES.filter((category) =>
     differences.some((difference) => difference.category === category),
   );
@@ -108,11 +126,45 @@ export default async function PairPage({ params, searchParams }: Readonly<PairPa
         </div>
       </section>
 
+      <Panel title="Overall review" headingId="overall" className="max-w-3xl">
+        <div className="mb-5 flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+            <span>Current status</span>
+            <StatusBadge status={pair.summary.status} />
+          </div>
+          {lastStatusChange?.reason ? (
+            <p dir="auto" className="whitespace-pre-wrap text-sm leading-relaxed">
+              {lastStatusChange.reason}
+            </p>
+          ) : (
+            <p className="text-sm text-muted">No overall status has been set yet.</p>
+          )}
+        </div>
+        <StatusForm pairId={pairId} currentStatus={pair.summary.status} />
+      </Panel>
+
       <section aria-labelledby="flagged" className="flex flex-col gap-5">
         <h2 id="flagged" className="text-2xl font-semibold tracking-tight">
           Flagged differences
         </h2>
-        <DifferencesPanel differences={differences} />
+        <DifferencesPanel
+          differences={differences}
+          renderReview={(difference) => (
+            <DecisionBox
+              pairId={pairId}
+              differenceId={difference.id}
+              currentUserId={user.id}
+              decisions={decisionsByDifference.get(difference.id) ?? []}
+            />
+          )}
+        />
+      </section>
+
+      <section aria-labelledby="history" className="flex max-w-3xl flex-col gap-5">
+        <h2 id="history" className="text-2xl font-semibold tracking-tight">
+          Review history
+        </h2>
+        <PairHistory events={history} names={names} flagNumbers={flagNumbers} />
       </section>
 
       {canRunAgain ? (
