@@ -82,3 +82,15 @@ describe("sourcesMatch", () => {
     expect(sourcesMatch(make("ministry"), make("وزارت", "arabic"))).toBe(true);
   });
 });
+
+describe("extractAttributions (Persian plural verbs)", () => {
+  it("reads a plural speech verb after a plural subject", () => {
+    const [mention] = attributionsIn("مسئولان اعلام کردند که آمار درست است.", "fa");
+    expect(mention).toMatchObject({ framing: "neutral", script: "arabic" });
+  });
+
+  it("marks plural verbs that distance the speaker from the claim", () => {
+    const [mention] = attributionsIn("ساکنان ادعا کردند که آب ناسالم بود.", "fa");
+    expect(mention).toMatchObject({ framing: "distancing", script: "arabic" });
+  });
+});

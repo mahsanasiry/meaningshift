@@ -103,6 +103,16 @@ describe("certainty markers", () => {
     expect(idsIn("may", "en", "certainty")).toEqual(idsIn("might", "en", "certainty"));
   });
 
+  it("reads verbs that weigh the evidence", () => {
+    expect(idsIn("The survey suggests a rise in prices.", "en", "certainty")).toEqual([
+      "suggestive",
+    ]);
+    expect(idsIn("The survey proves a rise in prices.", "en", "certainty")).toEqual(["proven"]);
+    expect(idsIn("این بررسی افزایش قیمت را ثابت می\u200cکند", "fa", "certainty")).toEqual([
+      "proven",
+    ]);
+  });
+
   it("finds Persian markers and matches them to English ones", () => {
     expect(idsIn("ممکن است", "fa", "certainty")).toEqual(idsIn("may", "en", "certainty"));
     expect(idsIn("همیشه", "fa", "certainty")).toEqual(idsIn("always", "en", "certainty"));

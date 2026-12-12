@@ -169,6 +169,7 @@ export const englishRules: LanguageRules = {
       phrases: ["apparently", "seemingly", "appears to", "seems to"],
     },
     { id: "probable", strength: -1, phrases: ["probably", "likely"] },
+    { id: "suggestive", strength: -1, phrases: ["suggests", "suggested", "suggesting"] },
     {
       id: "frequent",
       strength: -1,
@@ -183,7 +184,11 @@ export const englishRules: LanguageRules = {
     },
     { id: "always", strength: 2, phrases: ["always", "constantly", "invariably"] },
     { id: "never", strength: 2, phrases: ["never"] },
-    { id: "proven", strength: 2, phrases: ["proven", "proved", "guaranteed"] },
+    {
+      id: "proven",
+      strength: 2,
+      phrases: ["proven", "proved", "proves", "demonstrates", "guaranteed"],
+    },
     { id: "all", strength: 1, phrases: ["all", "every", "everyone", "everybody"] },
     { id: "must", strength: 1, phrases: ["must"] },
   ],
