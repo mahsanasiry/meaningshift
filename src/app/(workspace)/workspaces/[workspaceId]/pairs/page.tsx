@@ -15,6 +15,7 @@ import { PairFilters } from "@/features/pairs/pair-filters";
 import { PairList } from "@/features/pairs/pair-list";
 import { PairPagination } from "@/features/pairs/pair-pagination";
 import { listPairs } from "@/features/pairs/queries";
+import { LoadSamplesButton } from "@/features/samples/load-samples-button";
 import { getWorkspace } from "@/features/workspaces/queries";
 import { workspaceIdSchema } from "@/lib/validation/workspace";
 
@@ -69,7 +70,12 @@ export default async function PairsPage({ params, searchParams }: Readonly<Pairs
       {pairs.length > 0 ? (
         <PairFilters params={query} resultSummary={describeResult(result, filtered)} />
       ) : null}
-      <PairList pairs={result.items} filtered={filtered && pairs.length > 0} clearHref={pathname} />
+      <PairList
+        pairs={result.items}
+        filtered={filtered && pairs.length > 0}
+        clearHref={pathname}
+        emptyAction={isOwner ? <LoadSamplesButton workspaceId={workspace.id} /> : null}
+      />
       <PairPagination
         pathname={pathname}
         params={query}
