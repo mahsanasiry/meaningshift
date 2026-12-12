@@ -136,6 +136,30 @@ describe("detectDifferences: dates", () => {
   });
 });
 
+describe("detectDifferences: evidence verbs", () => {
+  it("flags a claim that went from suggested to proven", () => {
+    const result = run(
+      "The survey suggests a rise in prices.",
+      "en",
+      "The survey proves a rise in prices.",
+      "en",
+    );
+    expect(categories(result)).toEqual(["certainty"]);
+  });
+});
+
+describe("detectDifferences: plural Persian verbs", () => {
+  it("matches an English attribution with its Persian plural-verb translation", () => {
+    const result = run(
+      "Officials said 3,000 homes would be rebuilt by June 2027.",
+      "en",
+      "مسئولان اعلام کردند که ۳۰۰۰ خانه تا خرداد ۱۴۰۶ بازسازی خواهد شد.",
+      "fa",
+    );
+    expect(result).toEqual([]);
+  });
+});
+
 describe("detectDifferences: Persian word order", () => {
   it("does not mistake a percentage that follows the month for a day", () => {
     const result = run(

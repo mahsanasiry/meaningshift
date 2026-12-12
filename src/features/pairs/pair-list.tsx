@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { LogoMark } from "@/components/ui/logo";
 import { CATEGORY_LABELS } from "@/features/detection/categories";
 import { getLanguageLabel, getTextDirection } from "@/lib/i18n/languages";
@@ -11,9 +12,16 @@ type PairListProps = {
   // True when the list is empty because of the search or filters, not because there are no pairs.
   filtered?: boolean;
   clearHref?: string;
+  // Shown under the message when the workspace has no pairs at all.
+  emptyAction?: ReactNode;
 };
 
-export function PairList({ pairs, filtered = false, clearHref }: Readonly<PairListProps>) {
+export function PairList({
+  pairs,
+  filtered = false,
+  clearHref,
+  emptyAction,
+}: Readonly<PairListProps>) {
   if (pairs.length === 0 && filtered) {
     return (
       <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-border p-8">
@@ -42,6 +50,7 @@ export function PairList({ pairs, filtered = false, clearHref }: Readonly<PairLi
           This workspace has no claim pairs yet. A pair is two versions of one claim, each with its
           source, language and date.
         </p>
+        {emptyAction}
       </div>
     );
   }
