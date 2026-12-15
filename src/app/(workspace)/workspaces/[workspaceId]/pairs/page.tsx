@@ -5,6 +5,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageMain } from "@/components/ui/page-main";
 import { getCurrentUser } from "@/features/auth/current-user";
+import { ExportLinks } from "@/features/export/export-links";
 import {
   applyPairQuery,
   describeResult,
@@ -59,11 +60,14 @@ export default async function PairsPage({ params, searchParams }: Readonly<Pairs
         title="Claim pairs"
         description="Each pair holds two versions of one claim, with their sources, languages and dates."
         actions={
-          isOwner ? (
-            <Link href={`${pathname}/new`} className={buttonClasses()}>
-              New claim pair
-            </Link>
-          ) : null
+          <>
+            {pairs.length > 0 ? <ExportLinks workspaceId={workspace.id} /> : null}
+            {isOwner ? (
+              <Link href={`${pathname}/new`} className={buttonClasses()}>
+                New claim pair
+              </Link>
+            ) : null}
+          </>
         }
       />
 
