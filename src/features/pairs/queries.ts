@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import { createClient } from "@/lib/supabase/server";
 import {
   claimVersionRowSchema,
@@ -11,16 +12,16 @@ import {
 
 export async function listPairs(workspaceId: string): Promise<PairSummary[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("claim_pair_overview")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    throw new Error(`Could not load the claim pairs: ${error.message}`);
-  }
-  return z.array(pairOverviewRowSchema).parse(data).map(toPairSummary);
+  const rows = await fetchAllRows((from, to) =>
+    supabase
+      .from("claim_pair_overview")
+      .select("*")
+      .eq("workspace_id", workspaceId)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  return z.array(pairOverviewRowSchema).parse(rows).map(toPairSummary);
 }
 
 export async function getPair(pairId: string): Promise<PairDetail | null> {
