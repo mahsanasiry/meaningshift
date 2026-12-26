@@ -47,9 +47,17 @@ export default async function WorkspacePage({ params }: Readonly<WorkspacePagePr
         }
         description={workspace.description || undefined}
         actions={
-          <Link href={`/workspaces/${workspace.id}/pairs`} className={buttonClasses()}>
-            Open claim pairs
-          </Link>
+          <>
+            <Link
+              href={`/workspaces/${workspace.id}/studies`}
+              className={buttonClasses({ variant: "secondary" })}
+            >
+              Studies
+            </Link>
+            <Link href={`/workspaces/${workspace.id}/pairs`} className={buttonClasses()}>
+              Open claim pairs
+            </Link>
+          </>
         }
       />
 
