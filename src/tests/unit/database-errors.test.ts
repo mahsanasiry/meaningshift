@@ -12,6 +12,11 @@ describe("describeDatabaseError", () => {
     expect(describeDatabaseError({ code: "23503" })).toMatch(/no longer exists/);
   });
 
+  it("explains an invalid value and a wrong state", () => {
+    expect(describeDatabaseError({ code: "22023" })).toMatch(/not valid/);
+    expect(describeDatabaseError({ code: "55000" })).toMatch(/current state/);
+  });
+
   it("explains an unknown reviewer email", () => {
     expect(describeDatabaseError({ code: "P0002" })).toMatch(/No account exists/);
   });

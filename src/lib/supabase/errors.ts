@@ -6,6 +6,8 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   "23503": "The item you are working on no longer exists. Reload the page and try again.",
   "23505": "That already exists.",
   "23514": "One of the values is not allowed. Check the form and try again.",
+  "22023": "Some of what was sent is not valid. Check it and try again.",
+  "55000": "That cannot be done in the current state. Reload the page and try again.",
 };
 
 export function describeDatabaseError(error: unknown): string {
